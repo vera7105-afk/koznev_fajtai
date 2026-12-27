@@ -1478,7 +1478,7 @@
       <div class="hud-stats">
         <div class="stat-pill xp" title="Tapasztalati pont">⚡ <span id="hud-xp">0</span> XP</div>
         <div class="stat-pill streak" title="Egymás utáni hibátlan válaszok">🔥 <span id="hud-streak">0</span></div>
-        <div class="stat-pill stars" title="Megszerzett csillagok">⭐ <span id="hud-stars">0</span>/18</div>
+        <div class="stat-pill stars" title="Megszerzett csillagok">⭐ <span id="hud-stars">0</span>/21</div>
       </div>
 
       <div class="hud-actions">
@@ -1496,9 +1496,9 @@
           <div class="hero-text">
             <h1>Hódítsd meg a főnév birodalmát! 🏰</h1>
             <p>
-              6 egymásra épülő küldetés vár rád: először megismered a meghatározásokat,
+              7 egymásra épülő küldetés vár rád: először megismered a meghatározásokat,
               aztán főnevekre vadászol, szétválogatod a köznév 5 fajtáját, kiszúrod a kakukktojásokat,
-              és végül igazi főnév-mesterré válsz!
+              kikerülöd a helyesírási csapdákat, mintaelemzést építesz, és végül igazi főnév-mesterré válsz!
             </p>
           </div>
           <div class="rank-box">
@@ -1525,7 +1525,7 @@
       <div class="badges-panel">
         <div class="section-header" style="margin-bottom: 4px;">
           <h2 style="font-size: 1.2rem;">🏅 Megszerezhető jelvények</h2>
-          <span style="font-size: 0.84rem; font-weight: 700; color: var(--text-muted);" id="badge-counter">0 / 6 feloldva</span>
+          <span style="font-size: 0.84rem; font-weight: 700; color: var(--text-muted);" id="badge-counter">0 / 7 feloldva</span>
         </div>
         <div class="badges-grid" id="badges-grid"></div>
       </div>
@@ -1748,7 +1748,7 @@
       xp: 0,
       streak: 0,
       bestStreak: 0,
-      stars: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 },
+      stars: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0 },
       badges: [],
       studentName: ''
     };
@@ -1789,7 +1789,8 @@
       { id: 'lvl2', emoji: '🦅', title: 'Sasszemű vadász', hint: '2. szint teljesítve' },
       { id: 'lvl3', emoji: '🧰', title: 'Mester-válogató', hint: '3. szint teljesítve' },
       { id: 'lvl4', emoji: '🥚', title: 'Kakukktojás-detektív', hint: '4. szint teljesítve' },
-      { id: 'lvl5', emoji: '🔬', title: 'Elemző professzor', hint: '5. szint teljesítve' },
+      { id: 'lvl5', emoji: '✏️', title: 'Csapdaelhárító', hint: '5. szint teljesítve' },
+      { id: 'lvl6', emoji: '🔬', title: 'Elemző professzor', hint: '6. szint teljesítve' },
       { id: 'streak5', emoji: '🔥', title: 'Lángoló sorozat', hint: '5 jó válasz zsinórban' }
     ];
 
@@ -1832,16 +1833,25 @@
       },
       {
         id: 5,
-        step: '5. lépcső • Haladó',
-        title: 'Csapdák és mintaelemző',
-        tag: 'Helyesírás és elemzőlánc',
-        emoji: '🔬',
-        bg: '#f5f3ff',
-        desc: 'Kerüld el a kisbetűs helyesírási csapdákat (hónapok, ünnepek, világtájak), és építs kötött mintaelemzést!'
+        step: '5. lépcső • Helyesírás',
+        title: 'Helyesírási csapdák',
+        tag: 'Kisbetűs köznevek',
+        emoji: '⚠️',
+        bg: '#fff7ed',
+        desc: 'Kerüld el a kisbetűs helyesírási csapdákat! (Hónapok, évszakok, ünnepek, népek, világtájak)'
       },
       {
         id: 6,
-        step: '6. lépcső • Zárópróba',
+        step: '6. lépcső • Elemzés',
+        title: 'Mintaelemző',
+        tag: 'Kötött elemzőlánc',
+        emoji: '🔬',
+        bg: '#f5f3ff',
+        desc: 'Építsd fel lépésről lépésre a dolgozatban is elvárt kötött főnévi mintaelemzést!'
+      },
+      {
+        id: 7,
+        step: '7. lépcső • Zárópróba',
         title: 'A főnév-mester kihívás',
         tag: 'Vegyes kvíz és oklevél',
         emoji: '🏆',
@@ -1921,7 +1931,7 @@
       updateHUD();
       const grid = document.getElementById('levels-grid');
       // Find first uncompleted level as recommended
-      const nextRecId = LEVELS.find(l => (state.stars[l.id] || 0) === 0)?.id || 6;
+      const nextRecId = LEVELS.find(l => (state.stars[l.id] || 0) === 0)?.id || 7;
 
       grid.innerHTML = LEVELS.map(lvl => {
         const earned = state.stars[lvl.id] || 0;
@@ -2894,7 +2904,8 @@
       if (id === 3) runLevel3();
       if (id === 4) runLevel4();
       if (id === 5) runLevel5();
-      if (id === 6) runLevel6Intro();
+      if (id === 6) runLevel6();
+      if (id === 7) runLevel7Intro();
     }
 
     function finishLevel(score, total, extraNote = '', showCert = false) {
@@ -2909,7 +2920,7 @@
       if (earnedStars > (state.stars[currentLevelId] || 0)) {
         state.stars[currentLevelId] = earnedStars;
       }
-      if (currentLevelId >= 1 && currentLevelId <= 5) {
+      if (currentLevelId >= 1 && currentLevelId <= 6) {
         unlockBadge(`lvl${currentLevelId}`);
       }
       saveState();
@@ -2923,7 +2934,7 @@
         earnedStars === 2 ? 'Szép munka! Már nagyon magabiztosan megy!' :
         'Ügyes próbálkozás! Nézd át a Tudástárat és szerezd meg a 3 csillagot!';
 
-      const nextId = currentLevelId < 6 ? currentLevelId + 1 : null;
+      const nextId = currentLevelId < 7 ? currentLevelId + 1 : null;
       const starsStr = [1, 2, 3].map(n => n <= earnedStars ? '⭐' : '☆').join('');
 
       const certHtml = showCert ? `
@@ -3528,209 +3539,224 @@
     }
 
     /* ============================================================
-       10. 5. SZINT – HELYESÍRÁSI CSAPDÁK + KÖTÖTT MINTAELEMZÉS
+       10. 5. SZINT – HELYESÍRÁSI CSAPDÁK (7 FELADAT)
     ============================================================ */
     function runLevel5() {
       const spellingItems = shuffle(LEVEL5_SPELLING).map(it => {
         const mixed = shuffleWithAnswer(it.options, it.answer);
         return { ...it, options: mixed.list, answer: mixed.answer };
       });
-      const analysisItems = shuffle(LEVEL5_ANALYSIS);
-      const totalSteps = spellingItems.length + analysisItems.length;
       let step = 0;
       let score = 0;
 
       function renderStep() {
-        setTaskProgress(step, totalSteps, 'Haladó próba');
+        setTaskProgress(step, spellingItems.length, 'Helyesírás');
+        const item = spellingItems[step];
+        let locked = false;
+        const letters = ['A', 'B', 'C', 'D'];
+        document.getElementById('task-body').innerHTML = `
+          <div class="instruction-box">
+            <span class="ins-icon">⚠️</span>
+            <div>
+              <h3>Helyesírási csapdák (${step + 1}/${spellingItems.length})</h3>
+              <p>Emlékszel, mely köznévi csoportokat írjuk mindig kis kezdőbetűvel? (Hónapok, évszakok, ünnepek, népek, világtájak!)</p>
+            </div>
+          </div>
+          <div class="def-card">
+            <span class="def-kicker">Helyesírási villámpróba</span>
+            <div class="def-quote">${item.prompt}</div>
+          </div>
+          <div class="options-grid" style="grid-template-columns: 1fr;">
+            ${item.options.map((opt, i) => `
+              <button class="option-btn" id="l5s-opt-${i}" onclick="window._l5SpellPick(${i})">
+                <span class="opt-letter">${letters[i]}</span>
+                <span>${opt}</span>
+              </button>
+            `).join('')}
+          </div>
+          <div id="l5-fb"></div>
+          <div class="action-bar" id="l5-next"></div>
+        `;
 
-        if (step < spellingItems.length) {
-          // Part A: Spelling trap
-          const item = spellingItems[step];
-          let locked = false;
-          const letters = ['A', 'B', 'C', 'D'];
-          document.getElementById('task-body').innerHTML = `
-            <div class="instruction-box">
-              <span class="ins-icon">⚠️</span>
-              <div>
-                <h3>A rész – Helyesírási csapdák (${step + 1}/${spellingItems.length})</h3>
-                <p>Emlékszel, mely köznévi csoportokat írjuk mindig kis kezdőbetűvel? (Hónapok, évszakok, ünnepek, népek, világtájak!)</p>
-              </div>
+        window._l5SpellPick = (choice) => {
+          if (locked) return;
+          locked = true;
+          const isOk = choice === item.answer;
+          if (isOk) score++;
+          recordAnswer(isOk, 18);
+
+          item.options.forEach((_, i) => {
+            const btn = document.getElementById(`l5s-opt-${i}`);
+            btn.disabled = true;
+            if (i === item.answer) btn.classList.add('correct');
+            else if (i === choice && !isOk) btn.classList.add('wrong');
+          });
+
+          document.getElementById('l5-fb').innerHTML = `
+            <div class="feedback-box ${isOk ? 'ok' : 'err'}">
+              <span>${isOk ? '✅' : '💡'}</span>
+              <div>${item.explain}</div>
             </div>
-            <div class="def-card">
-              <span class="def-kicker">Helyesírási villámpróba</span>
-              <div class="def-quote">${item.prompt}</div>
-            </div>
-            <div class="options-grid" style="grid-template-columns: 1fr;">
-              ${item.options.map((opt, i) => `
-                <button class="option-btn" id="l5s-opt-${i}" onclick="window._l5SpellPick(${i})">
-                  <span class="opt-letter">${letters[i]}</span>
-                  <span>${opt}</span>
-                </button>
-              `).join('')}
-            </div>
-            <div id="l5-fb"></div>
-            <div class="action-bar" id="l5-next"></div>
           `;
-
-          window._l5SpellPick = (choice) => {
-            if (locked) return;
-            locked = true;
-            const isOk = choice === item.answer;
-            if (isOk) score++;
-            recordAnswer(isOk, 18);
-
-            item.options.forEach((_, i) => {
-              const btn = document.getElementById(`l5s-opt-${i}`);
-              btn.disabled = true;
-              if (i === item.answer) btn.classList.add('correct');
-              else if (i === choice && !isOk) btn.classList.add('wrong');
-            });
-
-            document.getElementById('l5-fb').innerHTML = `
-              <div class="feedback-box ${isOk ? 'ok' : 'err'}">
-                <span>${isOk ? '✅' : '💡'}</span>
-                <div>${item.explain}</div>
-              </div>
-            `;
-            document.getElementById('l5-next').innerHTML = `
-              <button class="btn btn-primary" onclick="window._l5Next()">Tovább →</button>
-            `;
-          };
-        } else {
-          // Part B: Kötött mintaelemzés építő
-          const aIdx = step - spellingItems.length;
-          const item = analysisItems[aIdx];
-          const chainSteps = [
-            {
-              q: '1. lépés: Melyik nagy szófaji csoportba tartozik?',
-              options: shuffle(['névszó', 'ige', 'igenév']),
-              answer: 'névszó'
-            },
-            {
-              q: '2. lépés: Mi a pontos szófaja?',
-              options: shuffle(['melléknév', 'főnév', 'számnév']),
-              answer: 'főnév'
-            },
-            {
-              q: '3. lépés: A főnév melyik főcsoportja?',
-              options: shuffle(['tulajdonnév', 'köznév']),
-              answer: 'köznév'
-            },
-            {
-              q: '4. lépés: Melyik köznévfajta ez a szó?',
-              options: shuffle(['egyedi név', 'gyűjtőnév', 'anyagnév', 'fogalom', 'cselekvést kifejező főnév']),
-              answer: item.kind
-            }
-          ];
-
-          let sub = 0;
-          let hadMistake = false;
-          const filled = [];
-
-          function renderChain() {
-            const cur = chainSteps[sub];
-            document.getElementById('task-body').innerHTML = `
-              <div class="instruction-box">
-                <span class="ins-icon">🔬</span>
-                <div>
-                  <h3>B rész – Kötött mintaelemzés (${aIdx + 1}/${analysisItems.length})</h3>
-                  <p>Építsd fel lépésről lépésre a dolgozatban is elvárt 4 elemű elemzési sort!</p>
-                </div>
-              </div>
-
-              <div class="analysis-word-box">
-                <div style="font-size:0.82rem; font-weight:800; color:var(--primary); text-transform:uppercase;">Elemzendő szó</div>
-                <div class="analysis-target">${item.word}</div>
-                <div style="font-size:0.85rem; color:var(--text-muted); margin-top:2px;">Segítség: ${item.hint}</div>
-
-                <div class="analysis-chain">
-                  ${[0, 1, 2, 3].map(n => `
-                    <div class="chain-slot ${filled[n] ? 'filled' : (n === sub ? 'active' : '')}">
-                      ${filled[n] || `${n + 1}. lépés`}
-                    </div>
-                    ${n < 3 ? '<span class="chain-arrow">→</span>' : ''}
-                  `).join('')}
-                </div>
-              </div>
-
-              ${cur ? `
-                <h4 style="margin-bottom:12px; font-size:1.05rem;">${cur.q}</h4>
-                <div class="options-grid">
-                  ${cur.options.map((opt, i) => `
-                    <button class="option-btn" id="l5a-opt-${i}" onclick="window._l5ChainPick('${opt.replace(/'/g, "\\'")}', ${i})">
-                      <span class="opt-letter">${i + 1}</span>
-                      <span>${opt}</span>
-                    </button>
-                  `).join('')}
-                </div>
-              ` : ''}
-              <div id="l5-fb"></div>
-              <div class="action-bar" id="l5-next"></div>
-            `;
-          }
-
-          window._l5ChainPick = (val, btnIdx) => {
-            const cur = chainSteps[sub];
-            if (val === cur.answer) {
-              filled.push(val);
-              sfx.ok();
-              sub++;
-              if (sub < chainSteps.length) {
-                renderChain();
-              } else {
-                if (!hadMistake) score++;
-                recordAnswer(!hadMistake, hadMistake ? 10 : 25);
-                renderChain();
-                document.getElementById('l5-fb').innerHTML = `
-                  <div class="feedback-box ok">
-                    <span>🏆</span>
-                    <div>
-                      Teljes mintaelemzés elkészült:<br/>
-                      <strong>${item.word}</strong> = ${filled.join(', ')}
-                    </div>
-                  </div>
-                `;
-                document.getElementById('l5-next').innerHTML = `
-                  <button class="btn btn-primary" onclick="window._l5Next()">
-                    ${step + 1 < totalSteps ? 'Következő elemzés →' : 'Eredmény megtekintése →'}
-                  </button>
-                `;
-              }
-            } else {
-              hadMistake = true;
-              recordAnswer(false, 0);
-              const btn = document.getElementById(`l5a-opt-${btnIdx}`);
-              if (btn) {
-                btn.classList.add('wrong');
-                btn.disabled = true;
-              }
-              document.getElementById('l5-fb').innerHTML = `
-                <div class="feedback-box err">
-                  <span>🤔</span>
-                  <div>Ez most nem stimmel – gondold át újra ezt a lépést! Tipp: ${item.hint}</div>
-                </div>
-              `;
-            }
-          };
-
-          renderChain();
-        }
+          document.getElementById('l5-next').innerHTML = `
+            <button class="btn btn-primary" onclick="window._l5Next()">
+              ${step + 1 < spellingItems.length ? 'Következő csapda →' : 'Eredmény megtekintése →'}
+            </button>
+          `;
+        };
       }
 
       window._l5Next = () => {
         sfx.click();
         step++;
-        if (step < totalSteps) renderStep();
-        else finishLevel(score, totalSteps);
+        if (step < spellingItems.length) renderStep();
+        else finishLevel(score, spellingItems.length);
       };
 
       renderStep();
     }
 
     /* ============================================================
-       11. 6. SZINT – A FŐNÉV-MESTER KIHÍVÁS (VEGYES KVÍZ + OKLEVÉL)
+       11. 6. SZINT – MINTAELEMZŐ (7 KÖTÖTT MINTAELEMZÉS)
     ============================================================ */
-    function runLevel6Intro() {
+    function runLevel6() {
+      const analysisItems = shuffle(LEVEL5_ANALYSIS);
+      let step = 0;
+      let score = 0;
+
+      function renderStep() {
+        setTaskProgress(step, analysisItems.length, 'Mintaelemzés');
+        const item = analysisItems[step];
+        const chainSteps = [
+          {
+            q: '1. lépés: Melyik nagy szófaji csoportba tartozik?',
+            options: shuffle(['névszó', 'ige', 'igenév']),
+            answer: 'névszó'
+          },
+          {
+            q: '2. lépés: Mi a pontos szófaja?',
+            options: shuffle(['melléknév', 'főnév', 'számnév']),
+            answer: 'főnév'
+          },
+          {
+            q: '3. lépés: A főnév melyik főcsoportja?',
+            options: shuffle(['tulajdonnév', 'köznév']),
+            answer: 'köznév'
+          },
+          {
+            q: '4. lépés: Melyik köznévfajta ez a szó?',
+            options: shuffle(['egyedi név', 'gyűjtőnév', 'anyagnév', 'fogalom', 'cselekvést kifejező főnév']),
+            answer: item.kind
+          }
+        ];
+
+        let sub = 0;
+        let hadMistake = false;
+        const filled = [];
+
+        function renderChain() {
+          const cur = chainSteps[sub];
+          document.getElementById('task-body').innerHTML = `
+            <div class="instruction-box">
+              <span class="ins-icon">🔬</span>
+              <div>
+                <h3>Kötött mintaelemzés (${step + 1}/${analysisItems.length})</h3>
+                <p>Építsd fel lépésről lépésre a dolgozatban is elvárt 4 elemű elemzési sort!</p>
+              </div>
+            </div>
+
+            <div class="analysis-word-box">
+              <div style="font-size:0.82rem; font-weight:800; color:var(--primary); text-transform:uppercase;">Elemzendő szó</div>
+              <div class="analysis-target">${item.word}</div>
+              <div style="font-size:0.85rem; color:var(--text-muted); margin-top:2px;">Segítség: ${item.hint}</div>
+
+              <div class="analysis-chain">
+                ${[0, 1, 2, 3].map(n => `
+                  <div class="chain-slot ${filled[n] ? 'filled' : (n === sub ? 'active' : '')}">
+                    ${filled[n] || `${n + 1}. lépés`}
+                  </div>
+                  ${n < 3 ? '<span class="chain-arrow">→</span>' : ''}
+                `).join('')}
+              </div>
+            </div>
+
+            ${cur ? `
+              <h4 style="margin-bottom:12px; font-size:1.05rem;">${cur.q}</h4>
+              <div class="options-grid">
+                ${cur.options.map((opt, i) => `
+                  <button class="option-btn" id="l6a-opt-${i}" onclick="window._l6ChainPick('${opt.replace(/'/g, "\\'")}', ${i})">
+                    <span class="opt-letter">${i + 1}</span>
+                    <span>${opt}</span>
+                  </button>
+                `).join('')}
+              </div>
+            ` : ''}
+            <div id="l6a-fb"></div>
+            <div class="action-bar" id="l6a-next"></div>
+          `;
+        }
+
+        window._l6ChainPick = (val, btnIdx) => {
+          const cur = chainSteps[sub];
+          if (val === cur.answer) {
+            filled.push(val);
+            sfx.ok();
+            sub++;
+            if (sub < chainSteps.length) {
+              renderChain();
+            } else {
+              if (!hadMistake) score++;
+              recordAnswer(!hadMistake, hadMistake ? 10 : 25);
+              renderChain();
+              document.getElementById('l6a-fb').innerHTML = `
+                <div class="feedback-box ok">
+                  <span>🏆</span>
+                  <div>
+                    Teljes mintaelemzés elkészült:<br/>
+                    <strong>${item.word}</strong> = ${filled.join(', ')}
+                  </div>
+                </div>
+              `;
+              document.getElementById('l6a-next').innerHTML = `
+                <button class="btn btn-primary" onclick="window._l6aNext()">
+                  ${step + 1 < analysisItems.length ? 'Következő elemzés →' : 'Eredmény megtekintése →'}
+                </button>
+              `;
+            }
+          } else {
+            hadMistake = true;
+            recordAnswer(false, 0);
+            const btn = document.getElementById(`l6a-opt-${btnIdx}`);
+            if (btn) {
+              btn.classList.add('wrong');
+              btn.disabled = true;
+            }
+            document.getElementById('l6a-fb').innerHTML = `
+              <div class="feedback-box err">
+                <span>🤔</span>
+                <div>Ez most nem stimmel – gondold át újra ezt a lépést! Tipp: ${item.hint}</div>
+              </div>
+            `;
+          }
+        };
+
+        renderChain();
+      }
+
+      window._l6aNext = () => {
+        sfx.click();
+        step++;
+        if (step < analysisItems.length) renderStep();
+        else finishLevel(score, analysisItems.length);
+      };
+
+      renderStep();
+    }
+
+    /* ============================================================
+       12. 7. SZINT – A FŐNÉV-MESTER KIHÍVÁS (VEGYES KVÍZ + OKLEVÉL)
+    ============================================================ */
+    function runLevel7Intro() {
       setTaskProgress(0, 25, 'Módválasztás');
       document.getElementById('task-body').innerHTML = `
         <div class="instruction-box">
@@ -3741,12 +3767,12 @@
           </div>
         </div>
         <div class="mode-picker">
-          <button class="mode-card" onclick="runLevel6(false)">
+          <button class="mode-card" onclick="runLevel7(false)">
             <span class="m-icon">🧘</span>
             <h3 style="font-size:1.2rem; margin-bottom:6px;">Nyugodt mód</h3>
             <p style="font-size:0.9rem; color:var(--text-muted);">Nincs időkorlát, kényelmesen átgondolhatsz minden kérdést. (20 XP / jó válasz)</p>
           </button>
-          <button class="mode-card" onclick="runLevel6(true)">
+          <button class="mode-card" onclick="runLevel7(true)">
             <span class="m-icon">⚡</span>
             <h3 style="font-size:1.2rem; margin-bottom:6px;">Villám mód</h3>
             <p style="font-size:0.9rem; color:var(--text-muted);">20 másodperced van kérdésenként – gyors válaszért extra bónusz XP jár! (30 XP / jó válasz)</p>
@@ -3755,7 +3781,7 @@
       `;
     }
 
-    function runLevel6(timedMode) {
+    function runLevel7(timedMode) {
       sfx.click();
       const questions = shuffle(BOSS_BANK).slice(0, 25).map(q => {
         const mixed = shuffleWithAnswer(q.options, q.answer);
